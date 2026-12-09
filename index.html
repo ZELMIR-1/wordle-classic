@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Wordle Classic Ru</title>
+<meta name="claude:search" content="Русская игра в слова, похожая на Wordle («Вордли»). Нужно угадать слово из 5 букв за 6 попыток (поле 6×5); клетки подсказывают, какие буквы верны. Есть главное меню и экранная клавиатура.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3efe6;--ink:#23201c;--cell:#fffdf8;--line:#c9c1b2;--ok:#3f8f5a;--mid:#d9a21b;--no:#8a857c;--key:#e2dccf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b18;--ink:#f1ece2;--cell:#2a2723;--line:#4a453d;--key:#3a362f;--no:#5b564e}}
+:root[data-theme="dark"]{--bg:#1d1b18;--ink:#f1ece2;--cell:#2a2723;--line:#4a453d;--key:#3a362f;--no:#5b564e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{max-width:520px;margin:0 auto;padding:16px 12px 24px;text-align:center}
+h1{font-size:34px;margin:4px 0 2px;letter-spacing:.02em}
+.sub{font-size:14px;opacity:.7;margin:0 0 12px}
+.modes{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.modes button{font:inherit;padding:8px 16px;border:2px solid var(--line);background:var(--cell);color:var(--ink);border-radius:8px;cursor:pointer}
+.modes button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#board{display:grid;gap:6px;justify-content:center;margin:0 auto 10px}
+.row{display:grid;gap:6px}
+.c{width:var(--s);height:var(--s);border:2px solid var(--line);background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.55);font-weight:700;text-transform:uppercase;border-radius:6px}
+.c.f{border-color:var(--ink)}
+.c.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.c.mid{background:var(--mid);border-color:var(--mid);color:#fff}
+.c.no{background:var(--no);border-color:var(--no);color:#fff}
+.c.pop{animation:p .15s}
+@keyframes p{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.c.pop{animation:none}}
+#msg{min-height:22px;font-size:16px;margin:2px 0 6px}
+.kb{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.kr{display:flex;gap:4px;justify-content:center;width:100%}
+.k{font:inherit;font-size:16px;min-width:0;height:42px;padding:0;border:0;border-radius:6px;background:var(--key);color:var(--ink);cursor:pointer;text-transform:uppercase;flex:1 1 0;max-width:34px}
+.k.w{max-width:56px;flex:1.6 1 0;font-size:14px}
+.k.ok{background:var(--ok);color:#fff}.k.mid{background:var(--mid);color:#fff}.k.no{background:var(--no);color:#fff}
+.hide{display:none!important}
+#menu{gap:14px;justify-content:flex-start;min-height:auto}
+.top{display:flex;justify-content:space-between;width:100%}
+.ic{font:inherit;font-size:26px;width:44px;height:44px;border:0;background:none;color:var(--ink);opacity:.75;cursor:pointer}
+.logo{display:flex;gap:5px;margin-top:20px}
+.logo span{width:46px;height:50px;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:800;font-size:30px;color:#fff;background:#5b564e;border-radius:6px}
+.logo .g{background:var(--ok)}.logo .y{background:var(--mid)}
+#menu .sub2{font-size:20px;line-height:1.35;opacity:.7;margin:0}
+.play{width:80%;max-width:360px}
+.sec{font:inherit;font-size:18px;width:78%;max-width:340px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--cell);color:var(--ink);cursor:pointer}
+.mini{display:grid;grid-template-columns:repeat(5,34px);gap:5px;margin-top:8px}
+.mini i{height:34px;border-radius:5px;background:var(--key)}
+.mini i.g{background:var(--ok)}.mini i.y{background:var(--mid)}.mini i.f{opacity:.45}
+.foot{font-style:italic;opacity:.6;font-size:15px;margin:0}
+#panel{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+#panel .box{background:var(--bg);border-radius:12px;padding:20px;max-width:420px;width:100%;text-align:left;line-height:1.45}
+#panel h2{margin:0 0 10px}#panel p{margin:6px 0}
+#menu{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#menu h1{font-size:44px;line-height:1.1;margin:0}
+#menu .demo{display:grid;grid-template-columns:repeat(5,40px);gap:5px;margin:4px 0}
+#menu .demo span{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:#fff;border-radius:6px}
+.play{font:inherit;font-size:22px;padding:14px 44px;border:0;border-radius:10px;background:var(--ok);color:#fff;cursor:pointer}
+.new{margin:8px 4px 0;font:inherit;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+
+.play,.sec,.new{background:none!important;border-radius:0;border-style:solid;border-width:16px 16px 20px;padding:4px 20px;box-shadow:none;text-shadow:none}
+.play{border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAMAAAB7sojtAAAABGdBTUEAALGPC/xhBQAAALdQTFRFA25BBG1BA21AA2xAAJJVA21AAJRWAZNWAmxAA21AAZNXApJXAAAAA3ZGAodQAoROG7l4IsmFA3tJI8aDEqxtAo5UGLV0Kc6KGb97Gr97GsB8G8B8G8F9HMF9J86JHsR/KdCLK9KNHcN/KNCLIsmEJ86KHMJ+HcN+KM+KKtGMJs2JKdGMKtKNIsiEI8qFJMuGIMaCH8WBJcyHIceDJs2IHsSAK9OOLNSPLdWQLtaRBG1BApNXL9eSx0CF8QAAAA10Uk5TTz/vrz+fX89v37+fAJITaVQAAAEVSURBVGje7dpHdsJgDEVhhY4tOsbpgRRI7wnkl/e/rvhkoBVkcnX4VvDu/IlqK88yA8qyvKUqmhtYrtIxm8/KCqiczc060rVFhbWwrpiV3IDSrA6owPYB+4D/CfiBihOwg4oTsIWKE/ANFSdgBeUBj1AecAflAQ9QHrCE8oArKA+4hfKAGygPOIfygHsoD/iEihPwDhUn4AUqTsAzVJyAaygPeIKKE/ABFSfgFSpOwBtUnIAvqDgBF1AecAnlARsoD1hDecAZlAecQnnACZQHHEN5wBHUX0BRX84mh0iT+nJWyJB9+hvKwGxM3T82G0gakY+voySNNC2o84tpakgzoTXlgB0gom3y/nb9Xtdenzq/31P9BTKu+gZd7JtLAAAAAElFTkSuQmCC) 24 fill/16px 16px 20px stretch;color:#fff;font-weight:700;width:80%;max-width:360px}
+.sec,.new{border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAMAAAB7sojtAAAABGdBTUEAALGPC/xhBQAAANJQTFRFZGeBZWmCZmeAZWeAmpquZWiAmZmumJqvZWeBZmiAmJqvmJqvAAAAcnSLhYediIqg0dLceHqRvr/N5eXrkZOpy8zX8vL13+Hq4OLr4eLr4ePs4uTs4+Ts4+Xt6uvx9fb5+Pj69fX49/f55ufv8/P38/T36erx+fr76Onw5+nv8fL25Obt7O3y8fH25efu7/D09vb57/D19PT47u/0+fn75ebu5+jv9/j68PH18vP26erw+vr8/Pz9/f39/f3+/v7+6+zy+/v87e7zZmiAmJqv////iaHyuAAAAA10Uk5TTz+v7z+fX89v35+/AHcoFVkAAAEvSURBVGje7dpHVsNQEETRxtnSd5ZFxmCTc85Rau1/S+gwqBUweTq+K6g3LwuhEcWxA8Vx1AjBQuRgUbCW+3iSFkDpZOzesrZPC6ypt8095Qak7mVAAbYMWAb8T8AXlAI+oRTwAaWAdygF/EBVJ+ANSgFHUAq4h1LALpQCnqAUMIdSwDWUAmZQCtiDUsAtlAIOoBSwD6WAFygFnEIp4AJKAc9QCriBUsAVlALuoBSQQVUn4BxKAd9Q1QnYgVLAIZQCXqEUcAylgBMoBTxCKWABpYBLKAU8QCngDEoB21AK2IJSwCaUAjagFLAOpYA1qL+ApLycZatIWXk5S2zAPv0NrOc+pO4fuvcs75OPr/3c6vkooc5PRnndajlazVbYAWahSd7fLN/rodOlzu92QvgFEYzJQxn+3RYAAAAASUVORK5CYII=) 24 fill/16px 16px 20px stretch;color:#2b2a33!important}
+.new{font-size:17px;margin:8px 2px 0}
+.ic{background:url(data:image/png;base64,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) center/contain no-repeat;opacity:1;color:#2b2a33;font-size:20px}
+.k{box-shadow:0 3px 0 rgba(0,0,0,.22)}
+button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+button{transition:transform .06s,filter .06s}
+.play:active,.sec:active,.new:active,.ic:active{transform:translateY(4px) scale(.98);filter:brightness(.9)}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22);filter:brightness(.92)}
+@media (hover:hover){.play:hover,.sec:hover,.new:hover{filter:brightness(1.05)}}
+.sec svg{width:22px;height:22px;vertical-align:-4px;margin-right:8px;fill:currentColor}
+.ic svg{width:24px;height:24px;fill:currentColor;display:block;margin:0 auto 4px}
+.sq{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+.ghead{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:8px}
+.ghead .ic{position:absolute;right:0;top:-8px;width:44px;height:44px}
+.pbtn{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.pbtn .new{width:100%;margin:2px 0;font-size:18px}
+#pc{display:block;margin:10px auto 0}
+.ghead{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:16px;min-height:40px}
+.ghead .ic{position:absolute;right:0;top:50%;margin-top:-20px;width:40px;height:40px}
+.ghead .ic svg{width:18px;height:18px;margin:0 auto 4px}
+#load{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#load p{margin:0;font-size:18px;opacity:.7}
+.lt{margin:0}
+.lt span{animation:bn 1s ease-in-out infinite}
+.lt span:nth-child(2){animation-delay:.1s}.lt span:nth-child(3){animation-delay:.2s}.lt span:nth-child(4){animation-delay:.3s}.lt span:nth-child(5){animation-delay:.4s}.lt span:nth-child(6){animation-delay:.5s}
+@keyframes bn{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+@media (prefers-reduced-motion:reduce){.lt span{animation:none}}
+
+.ti{font:inherit;font-size:22px;width:100%;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink);text-align:center;margin:6px 0}
+#er{color:#b3261e;min-height:20px;margin:0}
+#opp{margin:6px auto 0;font-size:14px}#opp p{margin:0 0 4px;opacity:.7}
+.orow{display:flex;gap:3px;justify-content:center;margin-bottom:3px}
+.orow i{width:16px;height:16px;border-radius:3px;background:var(--no)}.orow i.g{background:var(--ok)}.orow i.y{background:var(--mid)}
+</style>
+</head>
+<body>
+<div id="menu">
+<div class="top"><button class="ic" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button class="ic" id="stats" aria-label="Рекорды"><svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/></svg></button></div>
+<div class="logo"><span>W</span><span>O</span><span>R</span><span>D</span><span class="g">L</span><span class="y">E</span></div>
+<h1>Classic Ru</h1>
+<p class="sub2">Отгадай загаданное слово<br>за 6 попыток!</p>
+<button class="play" id="play">Играть</button>
+<button class="sec" id="duel"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Дуэль</button>
+<button class="sec" id="rec"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>Рекорды</button>
+<button class="sec" id="rules"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><rect x="11" y="10.5" width="2" height="7" fill="#eef"/><circle cx="12" cy="7.4" r="1.4" fill="#eef"/></svg>Правила</button>
+<div class="mini"><i></i><i class="g"></i><i></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+<p class="foot">Классическая игра. Русские слова.</p>
+</div>
+<div id="load" class="hide"><div class="logo lt"><span>W</span><span>O</span><span>R</span><span>D</span><span class="g">L</span><span class="y">E</span></div><p>Загрузка…</p></div>
+<div id="panel" class="hide"><div class="box"><h2 id="pt"></h2><div id="pb"></div><div id="pbtn" class="pbtn"></div><button class="new" id="pc">Закрыть</button></div></div>
+<div id="game" class="hide">
+<div class="ghead"><h1 style="font-size:24px;margin:0">Wordle Classic Ru</h1><button class="ic" id="gset" aria-label="Настройки"></button></div>
+<div id="board"></div>
+<div id="msg"></div>
+<div id="opp" class="hide"></div>
+<div class="kb" id="kb"></div>
+</div>
+<script>
+const W={
+5:"арбуз аптека багаж берег билет борщ ветка весна вечер вишня волна время гусей дерево доска дождь дорога дружба жираф забор закат зебра земля зима игрок книга кошка крыша лампа лодка ложка мечта мышка носок облако огонь озеро осень парус песок пилот птица ручка рыбак сказка слива снег собака стена стол стул танец тетрадь трава тропа туман улица успех флаг цветок часы шкаф школа яблоко ягода якорь".split(" ").filter(w=>w.length==5),
+6:"арбуз банан бабочка вагон ветер ворона гараж герой гитара город дождик дорога жемчуг заяц зонтик золото кабина камень картон кисточка кролик ларёк лиса малина медведь метель молоко морковь музыка ночь орехи осенью пирог планета платок подарок ракета ромашка рубашка сапоги сестра слоник собака солнце сосиска стакан тарелка тетрадь тигрёнок улитка халат цирк чемодан шарик шоколад экран".split(" ").filter(w=>w.length==6),
+7:"апельсин бабушка бегемот береза бутылка вертолёт виноград вопросы гармонь дневник дорожка жемчуга зеркало капуста карандаш картина колесо компот конфета корабль котёнок лошадка машинка молоток морозец огурцы пингвин подушка пряник радуга ромашка рюкзак самолёт сапожки сметана спортсмен трактор тюльпан хомячок цыплёнок чайник шоколад яблоня".split(" ").filter(w=>w.length==7)};
+// 6-letter pool built from clean 6-letter words only
+W[6]=["ботинок","дорога","ворона","гитара","картон","малина","молоко","музыка","платок","ракета","сестра","собака","солнце","стакан","улитка","халат","цирк","шарик","экран","лимон"].filter(w=>w.length==6).concat(["кролик","арбуз","зонтик","золото","камень","метель","пирог","планета"].filter(w=>w.length==6),["подвал","звезда","корова","ножницы","коньки","лягушка","лестница"].filter(w=>w.length==6));
+W[7]=["апельсин","бабушка","бегемот","бутылка","виноград","дневник","дорожка","зеркало","капуста","карандаш","картина","компот","конфета","корабль","лошадка","машинка","молоток","пингвин","подушка","радуга","рюкзак","самолёт","сметана","трактор","тюльпан","хомячок","цыплёнок","чайник","яблоня","водопад","огурцы","бананы","морковь","лисёнок","ромашки","сапожки","бабочка","медведь","сосиска","тарелка","чемодан","шоколад","картофель"].filter(w=>w.length==7);
+const TRIES=6;let L=5,ans,cur,row,over,st={};
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().replace(/ё/g,"е");
+function start(){const p=W[L];ans=norm(p[Math.floor(Math.random()*p.length)]);cur="";row=0;over=false;st={};$("msg").textContent="";build();}
+function build(){const b=$("board");const s=Math.max(34,Math.min(62,Math.floor((Math.min(window.innerWidth,520)-24-6*(L-1))/L),Math.floor((window.innerHeight-(duel?340:275))/TRIES)));b.style.setProperty("--s",s+"px");b.innerHTML="";
+for(let r=0;r<TRIES;r++){const d=document.createElement("div");d.className="row";d.style.gridTemplateColumns=`repeat(${L},auto)`;for(let i=0;i<L;i++){const c=document.createElement("div");c.className="c";c.id=`c${r}_${i}`;d.appendChild(c)}b.appendChild(d)}
+kbd();}
+const LAY=["йцукенгшщзхъ","фывапролджэ","ячсмитьбю"];
+function kbd(){const k=$("kb");k.innerHTML="";LAY.forEach((r,i)=>{const d=document.createElement("div");d.className="kr";if(i==2)d.appendChild(mk("Ввод","w","Enter"));[...r].forEach(ch=>{const b=mk(ch,"",ch);b.id="k"+ch;if(st[ch])b.classList.add(st[ch]);d.appendChild(b)});if(i==2)d.appendChild(mk("⌫","w","Backspace"));k.appendChild(d)})}
+function mk(t,cl,key){const b=document.createElement("button");b.className="k "+cl;b.textContent=t;b.onclick=()=>press(key);return b}
+function draw(){for(let i=0;i<L;i++){const c=$(`c${row}_${i}`);c.textContent=cur[i]||"";c.classList.toggle("f",!!cur[i])}}
+function press(k){if(over||!playing||busy||!$("panel").classList.contains("hide"))return;if(k=="Enter")return submit();if(k=="Backspace"){cur=cur.slice(0,-1);return draw()}
+if(/^[а-яё]$/i.test(k)&&cur.length<L){cur+=norm(k);draw();$(`c${row}_${cur.length-1}`).classList.add("pop")}}
+function submit(){if(cur.length<L){$("msg").textContent=`Нужно ${L} букв`;return}
+if(duel)return dsub();
+const res=Array(L).fill("no"),left={};[...ans].forEach((ch,i)=>{if(cur[i]==ch)res[i]="ok";else left[ch]=(left[ch]||0)+1});
+[...cur].forEach((ch,i)=>{if(res[i]!="ok"&&left[ch]>0){res[i]="mid";left[ch]--}});
+const rank={no:0,mid:1,ok:2};
+[...cur].forEach((ch,i)=>{$(`c${row}_${i}`).classList.add(res[i]);if(!st[ch]||rank[res[i]]>rank[st[ch]])st[ch]=res[i]});kbd();
+if(cur==ans){$("msg").textContent=`Победа! Слово: ${ans.toUpperCase()}`;over=true;fin(true,row+1);return}
+row++;cur="";if(row==TRIES){$("msg").textContent=`Не вышло. Было слово: ${ans.toUpperCase()}`;over=true;fin(false)}else $("msg").textContent=""}
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey)return;press(e.key)});
+function rec(){try{return JSON.parse(localStorage.getItem("wcr"))||{g:0,w:0,s:0,b:0}}catch(e){return{g:0,w:0,s:0,b:0}}}
+function fin(win,n){if(pid&&!duel)api("wcr_submit",{p_pid:pid,p_win:win,p_attempts:n||6}).catch(()=>{});const r=rec();r.g++;if(win){r.w++;r.s++;if(!r.b||n<r.b)r.b=n}else r.s=0;try{localStorage.setItem("wcr",JSON.stringify(r))}catch(e){}setTimeout(()=>panel(win?"Победа!":"Не вышло","<p>Слово: <b>"+ans.toUpperCase()+"</b></p>"+(win?"<p>Угадано за "+n+" поп.</p>":""),[["Играть снова",()=>{closeP();loading(start)}],["В меню",toMenu]]),700)}
+function closeP(){$("panel").classList.add("hide")}
+function panel(t,h,b){$("pt").textContent=t;$("pb").innerHTML=h;const x=$("pbtn");x.innerHTML="";(b||[]).forEach(([l,f])=>{const e=document.createElement("button");e.className="new";e.textContent=l;e.onclick=f;x.appendChild(e)});$("pc").style.display=b?"none":"";$("panel").classList.remove("hide")}
+function showRecOld(){const r=rec();panel("Рекорды",`<p>Игр сыграно: <b>${r.g}</b></p><p>Побед: <b>${r.w}</b></p><p>Серия побед: <b>${r.s}</b></p><p>Лучший результат: <b>${r.b?r.b+" поп.":"—"}</b></p>`)}
+$("rec").onclick=showRec;$("stats").onclick=showRec;
+$("rules").onclick=()=>panel("Правила","<p>Угадай слово из 5 букв за 6 попыток.</p><p><i class='sq' style='background:#3f8f5a'></i> буква на своём месте</p><p><i class='sq' style='background:#d9a21b'></i> буква есть в слове, но стоит не там</p><p><i class='sq' style='background:#8a857c'></i> такой буквы в слове нет</p><p>Буквы «е» и «ё» считаются одной.</p>");
+$("pc").onclick=()=>$("panel").classList.add("hide");
+$("theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+const SB="https://yciilfjfqnokalfalmyw.supabase.co",KEY="sb_publishable_d5pXSw2P1lZ_YDVDkUssiw_k-IO3oYf";
+let pid=null,nick="",room="",duel=false,tm=null,seen="";
+try{pid=localStorage.getItem("wcr_pid");nick=localStorage.getItem("wcr_nick")||""}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(fn,a){const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a||{})});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||"net");return j}
+const ERR={nick_taken:"Этот ник занят",bad_nick:"Ник: от 2 до 16 символов",bad_word:"Нужно слово из 5 русских букв",no_room:"Комната не найдена",room_full:"В комнате уже двое",not_playing:"Игра уже закончилась",no_player:"Ник не найден, войди заново",net:"Нет связи с сервером"};
+const em=e=>ERR[e.message]||ERR.net;
+function stopPoll(){clearInterval(tm);tm=null}
+function leave(){stopPoll();toMenu()}
+function askNick(next){panel("Твой ник",'<input id="ni" class="ti" maxlength="16" placeholder="Ник"><p id="er"></p>',[["Готово",async()=>{const v=$("ni").value.trim();try{pid=await api("wcr_register",{p_nick:v});nick=v;try{localStorage.setItem("wcr_pid",pid);localStorage.setItem("wcr_nick",v)}catch(e){}closeP();next()}catch(e){$("er").textContent=em(e)}}],["Отмена",closeP]])}
+async function showRec(){const r=rec();const loc=`<p>${pid?esc(nick)+": ":"Ты: "}игр <b>${r.g}</b>, побед <b>${r.w}</b>, серия <b>${r.s}</b></p>`;panel("Рекорды",loc+"<p>Загрузка…</p>",pid?[["Закрыть",closeP]]:[["Войти в таблицу",()=>askNick(showRec)],["Закрыть",closeP]]);try{const t=await api("wcr_leaderboard");$("pb").innerHTML=loc+(t.length?'<ol style="padding-left:22px;margin:6px 0">'+t.map(x=>`<li>${esc(x.nickname)} — ${x.wins} поб. (лучший ${x.best||"—"})</li>`).join("")+"</ol>":"<p>Пока никого. Стань первым!</p>")}catch(e){$("pb").innerHTML=loc+"<p>"+ERR.net+"</p>"}}
+function duelMenu(){if(!pid)return askNick(duelMenu);panel("Дуэль",`<p>Привет, <b>${esc(nick)}</b>! Каждый загадывает слово, и вы угадываете слова друг друга.</p><input id="rc" class="ti" maxlength="5" placeholder="Код комнаты" style="text-transform:uppercase"><p id="er"></p>`,[["Создать комнату",async()=>{try{room=await api("wcr_create_room",{p_pid:pid});startPoll()}catch(e){$("er").textContent=em(e)}}],["Войти по коду",async()=>{const c=$("rc").value.trim().toUpperCase();try{await api("wcr_join_room",{p_pid:pid,p_code:c});room=c;startPoll()}catch(e){$("er").textContent=em(e)}}],["Назад",closeP]])}
+function startPoll(){stopPoll();seen="";tick();tm=setInterval(tick,1500)}
+function wordAsk(){panel("Загадай слово",'<p>Любое слово из 5 букв. Друг будет его угадывать.</p><input id="wi" class="ti" maxlength="5" placeholder="Слово"><p id="er"></p>',[["Готово",async()=>{try{await api("wcr_set_word",{p_pid:pid,p_code:room,p_word:$("wi").value});seen="";tick()}catch(e){$("er").textContent=em(e)}}],["Выйти",leave]])}
+function oppDraw(s){const o=$("opp");o.classList.remove("hide");o.innerHTML="<p>"+esc(s.opp_nick||"Друг")+"</p>"+s.opp_guesses.map(r=>'<div class="orow">'+[...r].map(x=>'<i class="'+x+'"></i>').join("")+"</div>").join("")}
+async function tick(){let s;try{s=await api("wcr_room_state",{p_pid:pid,p_code:room})}catch(e){return}
+if(s.error){stopPoll();return panel("Ошибка","<p>Комната недоступна.</p>",[["В меню",leave]])}
+if(s.status=="waiting"){if(seen!="w"){seen="w";panel("Комната "+room,'<p>Скажи этот код другу:</p><h2 style="text-align:center;letter-spacing:.2em">'+room+"</h2><p>Ждём, пока он зайдёт…</p>",[["Отмена",leave]])}}
+else if(s.status=="setting"){if(!s.my_word_set){if(seen!="s"){seen="s";wordAsk()}}else if(seen!="s2"){seen="s2";panel("Слово загадано","<p>Ждём, пока "+esc(s.opp_nick||"друг")+" загадает своё…</p>",[["Выйти",leave]])}}
+else if(s.status=="playing"){if(!duel){duel=true;playing=true;closeP();$("menu").classList.add("hide");$("game").classList.remove("hide");start();$("msg").textContent="Угадай слово друга"}oppDraw(s)}
+else if(s.status=="done"){stopPoll();oppDraw(s);over=true;const t=s.winner=="me"?"Победа!":s.winner=="opp"?"Победил "+esc(s.opp_nick):"Ничья";setTimeout(()=>panel(t,"<p>Слово друга: <b>"+esc((s.reveal.target||"").toUpperCase())+"</b></p><p>Твоё слово: <b>"+esc((s.reveal.my_word||"").toUpperCase())+"</b></p>",[["В меню",leave]]),700)}}
+async function dsub(){busy=true;try{const r=await api("wcr_guess",{p_pid:pid,p_code:room,p_guess:cur});const res=[...r].map(x=>x=="g"?"ok":x=="y"?"mid":"no");const rank={no:0,mid:1,ok:2};[...cur].forEach((ch,i)=>{$(`c${row}_${i}`).classList.add(res[i]);if(!st[ch]||rank[res[i]]>rank[st[ch]])st[ch]=res[i]});kbd();row++;cur="";$("msg").textContent=row>=TRIES?"Попытки кончились. Ждём друга…":"";tick()}catch(e){$("msg").textContent=em(e)}busy=false}
+$("duel").onclick=duelMenu;
+let playing=false;$("play").onclick=()=>loading(()=>{playing=true;$("menu").classList.add("hide");$("game").classList.remove("hide");start()});let busy=false;function loading(fn){busy=true;$("load").classList.remove("hide");setTimeout(()=>{fn();$("load").classList.add("hide");busy=false},1000+Math.random()*1500)}
+function toMenu(){stopPoll();closeP();loading(()=>{duel=false;seen="";$("opp").classList.add("hide");playing=false;$("game").classList.add("hide");$("menu").classList.remove("hide")})}
+$("gset").innerHTML=$("theme").innerHTML;$("gset").onclick=()=>duel?panel("Дуэль","",[["Продолжить",closeP],["Выйти в меню",toMenu]]):panel("Меню","",[["Продолжить",closeP],["Новая игра",()=>{closeP();loading(start)}],["В меню",toMenu]]);
+window.addEventListener("resize",()=>{if(!over&&!cur&&row==0)build()});
+Object.keys(W).forEach(n=>W[n]=W[n].map(norm).filter(w=>w.length==n));
+start();
+</script>
+</body>
+</html>
